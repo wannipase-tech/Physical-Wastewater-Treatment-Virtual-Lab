@@ -1,7 +1,7 @@
 import streamlit as st
-import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
+import plotly.graph_objects as go
 
 st.set_page_config(page_title="Physical Wastewater Treatment Virtual Lab", page_icon="💧", layout="wide")
 
@@ -22,7 +22,7 @@ st.sidebar.markdown("---")
 st.sidebar.header("🎯 1. เลือกสถานการณ์ (Case Study)")
 
 CASES = {
-    "Normal Operation (สภาวะการทำงานปกติ)": (200.0, 250.0, 220.0, 20, 2, 200.0, True, 220, "🟢 **สภาวะปกติ:** ทดลองปรับค่าพารามิเตอร์แต่ละหน่วยบำบัด สังเกตพฤติกรรมการไหลและการตกตะกอนในภาพจำลองด้านล่าง"),
+    "Normal Operation (สภาวะการทำงานปกติ)": (200.0, 250.0, 220.0, 20, 2, 200.0, True, 220, "🟢 **สภาวะปกติ:** ทดลองปรับค่าพารามิเตอร์แต่ละหน่วยบำบัด สังเกตระดับน้ำและการตกตะกอนในภาพตัดขวางด้านล่าง"),
     "Case 1: Storm Debris Clogging (พายุพัดขยะอุดตันตะแกรงวิกฤต)": (230.0, 260.0, 240.0, 90, 2, 230.0, True, 220, "🔴 **โจทย์ Case 1:** พายุพัดขยะอุดตันหน้าตะแกรง 90% ทำให้ค่า Headloss พุ่งสูงเสี่ยงน้ำล้นราง! **ภารกิจ:** ลดค่า Headloss ให้ ≤ 0.15 m"),
     "Case 2: Morning Peak & Shock Load (น้ำเสียไหลเข้าพุ่งสูงช่วงเร่งด่วน)": (430.0, 490.0, 400.0, 25, 3, 410.0, True, 220, "🔴 **โจทย์ Case 2:** ช่วงเร่งด่วนน้ำเสียไหลเข้า 430 m³/hr ทำให้ค่า SOR เกินมาตรฐาน **ภารกิจ:** ใช้ EQ Tank หน่วงน้ำและคุมค่า SOR ให้อยู่ในช่วง 25–40 m³/m²·d โดยที่น้ำไม่ล้นถัง EQ"),
     "Case 3: High Grit Velocity (ความเร็วรางดักกรวดทรายสูงเกินเกณฑ์)": (320.0, 250.0, 230.0, 20, 1, 300.0, True, 220, "🔴 **โจทย์ Case 3:** เปิดใช้งานรางดักกรวดทรายเพียง 1 ราง ทำให้น้ำไหลเร็วเกินไปจนเม็ดทรายปลิวหลุด **ภารกิจ:** ปรับความเร็วการไหลในรางให้อยู่ในช่วง 0.25–0.35 m/s"),
@@ -122,27 +122,34 @@ if scenario != "Normal Operation (สภาวะการทำงานปก�
                 st.error(f"❌ **ยังไม่ผ่านเกณฑ์ {key}:** {msg}")
 
 # ==========================================
-# 4. ภาพจำลองระบบตัดขวางแบบสมจริง (HTML5 Canvas)
+# 4. ภาพจำลองแผนผังตัดขวางสมจริง (Plotly Cross-Section)
 # ==========================================
-st.subheader("🎥 ภาพจำลองการทำงานแบบตัดขวาง (Real-Time Process Visualization)")
+st.subheader("🎥 แผนผังจำลองระดับน้ำและกระบวนการบำบัดแบบตัดขวาง (Process Cross-Section)")
 
-canvas_html = f"""
-<!DOCTYPE html><html><head><style>
-body {{ margin:0; background:#0f172a; font-family:sans-serif; color:#f8fafc; }}
-.box {{ width:100%; border-radius:10px; overflow:hidden; border:1px solid #334155; }}
-canvas {{ display:block; width:100%; height:370px; background:linear-gradient(180deg,#1e293b,#0f172a); }}
-.leg {{ display:flex; flex-wrap:wrap; gap:14px; padding:8px 16px; background:#1e293b; font-size:12px; border-top:1px solid #334155; }}
-.dot {{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:5px; }}
-</style></head><body><div class="box"><canvas id="c" width="1200" height="370"></canvas>
-<div class="leg">
-<span><i class="dot" style="background:#ef4444"></i>ขยะชิ้นใหญ่ (Debris)</span>
-<span><i class="dot" style="background:#facc15"></i>กรวด/ทราย (Grit)</span>
-<span><i class="dot" style="background:#92400e"></i>ตะกอน (TSS)</span>
-<span><i class="dot" style="background:#38bdf8"></i>ฟองอากาศ (Aeration)</span>
-<span><i class="dot" style="background:#a3e635"></i>ไขมันลอยผิว (Scum)</span>
-</div></div><script>
-const c=document.getElementById('c'), ctx=c.getContext('2d');
-const P={{ qIn:{q_in}, hl:{headloss}, deb:{debris_load}, rake:{'true' if rake_active else 'false'}, vg:{v_grit}, ch:{active_channels}, eqL:{eq_level_pct}, mix:{'true' if eq_mixer else 'false'}, qOut:{q_out_eq}, sor:{sor}, tssR:{tss_removal} }};
-const debris=Array.from({{length:Math.max(4,Math.floor(P.deb/4))}},(_,i)=>({{x:70+Math.random()*140,y:175+Math.random()*65,s:5+Math.random()*4,col:i%2?'#ef4444':'#f97316'}}));
-const grits=Array.from({{length:35}},()=>({{x:270+Math.random()*230,y:165+Math.random()*65}}));
-const bubs=Array.from({{length:28}},()=>({{x:560+Math.random()*210,y:150+Math.random()*150,r:2+Math.random()*2.5,sp:0.8+Math.random()*1.4}}));
+fig = go.Figure()
+
+# พื้นหลังและระดับน้ำ 1. Bar Screen
+up_h = min(2.8, 1.5 + headloss * 3.0)
+fig.add_shape(type="rect", x0=0.5, y0=0.2, x1=1.5, y1=up_h, fillcolor="rgba(120, 72, 48, 0.85)", line=dict(width=0))
+fig.add_shape(type="rect", x0=1.5, y0=0.2, x1=2.2, y1=1.5, fillcolor="rgba(135, 85, 58, 0.80)", line=dict(width=0))
+fig.add_shape(type="rect", x0=0.5, y0=0.2, x1=2.2, y1=3.0, line=dict(color="#64748b", width=3))
+fig.add_shape(type="line", x0=1.45, y0=0.2, x1=1.6, y1=2.9, line=dict(color="#e2e8f0", width=4, dash="dot"))
+
+# ระดับน้ำ 2. Grit Chamber
+fig.add_shape(type="rect", x0=2.8, y0=0.4, x1=4.8, y1=1.6, fillcolor="rgba(145, 98, 68, 0.80)", line=dict(width=0))
+fig.add_shape(type="rect", x0=2.8, y0=0.2, x1=4.8, y1=0.4, fillcolor="#eab308", line=dict(width=0))
+fig.add_shape(type="rect", x0=2.8, y0=0.2, x1=4.8, y1=2.2, line=dict(color="#64748b", width=3))
+
+# ระดับน้ำ 3. EQ Tank
+eq_h = 0.2 + (eq_level_pct / 100.0) * 2.8
+eq_col = "rgba(220, 38, 38, 0.75)" if eq_level_pct >= 95 else "rgba(130, 92, 70, 0.85)"
+fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=eq_h, fillcolor=eq_col, line=dict(width=0))
+if not eq_mixer:
+    fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=0.45, fillcolor="#451a03", line=dict(width=0))
+fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=3.0, line=dict(color="#64748b", width=3))
+
+# ระดับน้ำ 4. Primary Clarifier
+clarity = max(0.30, 0.85 - (tss_removal / 100.0) * 0.65)
+fig.add_shape(type="rect", x0=8.0, y0=0.5, x1=10.5, y1=2.6, fillcolor=f"rgba(37, 130, 180, {clarity})", line=dict(width=0))
+fig.add_shape(type="rect", x0=8.0, y0=0.2, x1=10.5, y1=0.5, fillcolor="#451a03", line=dict(width=0))
+fig.add_shape(type="rect", x0=8.0, y0=2.52, x1=10.2, y1=2.6, fillcolor="#a3e635", line=dict(width=0))
