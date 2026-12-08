@@ -4,7 +4,8 @@ import pandas as pd
 import numpy as np
 
 st.set_page_config(page_title="Physical Wastewater Virtual Lab", page_icon="💧", layout="wide")
-st.markdown("<style>.block-container{padding-top:1rem;padding-bottom:0.5rem;} div[data-testid='stMetricValue']{font-size:1.25rem;}</style>", unsafe_allow_html=True)
+st.markdown("<style>.block-container{padding-top:3.5rem;padding-bottom:0.5rem;} div[data-testid='stMetricValue']{font-size:1.25rem;}</style>", unsafe_allow_html=True)
+
 
 if "lab_records" not in st.session_state:
     st.session_state.lab_records = []
