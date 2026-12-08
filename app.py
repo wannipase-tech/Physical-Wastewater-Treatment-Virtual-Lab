@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import plotly.graph_objects as go
+import altair as alt
 
 st.set_page_config(page_title="Physical Wastewater Treatment Virtual Lab", page_icon="💧", layout="wide")
 
@@ -122,34 +122,42 @@ if scenario != "Normal Operation (สภาวะการทำงานปก�
                 st.error(f"❌ **ยังไม่ผ่านเกณฑ์ {key}:** {msg}")
 
 # ==========================================
-# 4. ภาพจำลองแผนผังตัดขวางสมจริง (Plotly Cross-Section)
+# 4. ภาพจำลองแผนผังตัดขวาง (Altair Built-in)
 # ==========================================
 st.subheader("🎥 แผนผังจำลองระดับน้ำและกระบวนการบำบัดแบบตัดขวาง (Process Cross-Section)")
 
-fig = go.Figure()
-
-# พื้นหลังและระดับน้ำ 1. Bar Screen
 up_h = min(2.8, 1.5 + headloss * 3.0)
-fig.add_shape(type="rect", x0=0.5, y0=0.2, x1=1.5, y1=up_h, fillcolor="rgba(120, 72, 48, 0.85)", line=dict(width=0))
-fig.add_shape(type="rect", x0=1.5, y0=0.2, x1=2.2, y1=1.5, fillcolor="rgba(135, 85, 58, 0.80)", line=dict(width=0))
-fig.add_shape(type="rect", x0=0.5, y0=0.2, x1=2.2, y1=3.0, line=dict(color="#64748b", width=3))
-fig.add_shape(type="line", x0=1.45, y0=0.2, x1=1.6, y1=2.9, line=dict(color="#e2e8f0", width=4, dash="dot"))
-
-# ระดับน้ำ 2. Grit Chamber
-fig.add_shape(type="rect", x0=2.8, y0=0.4, x1=4.8, y1=1.6, fillcolor="rgba(145, 98, 68, 0.80)", line=dict(width=0))
-fig.add_shape(type="rect", x0=2.8, y0=0.2, x1=4.8, y1=0.4, fillcolor="#eab308", line=dict(width=0))
-fig.add_shape(type="rect", x0=2.8, y0=0.2, x1=4.8, y1=2.2, line=dict(color="#64748b", width=3))
-
-# ระดับน้ำ 3. EQ Tank
 eq_h = 0.2 + (eq_level_pct / 100.0) * 2.8
-eq_col = "rgba(220, 38, 38, 0.75)" if eq_level_pct >= 95 else "rgba(130, 92, 70, 0.85)"
-fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=eq_h, fillcolor=eq_col, line=dict(width=0))
-if not eq_mixer:
-    fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=0.45, fillcolor="#451a03", line=dict(width=0))
-fig.add_shape(type="rect", x0=5.4, y0=0.2, x1=7.4, y1=3.0, line=dict(color="#64748b", width=3))
 
-# ระดับน้ำ 4. Primary Clarifier
-clarity = max(0.30, 0.85 - (tss_removal / 100.0) * 0.65)
-fig.add_shape(type="rect", x0=8.0, y0=0.5, x1=10.5, y1=2.6, fillcolor=f"rgba(37, 130, 180, {clarity})", line=dict(width=0))
-fig.add_shape(type="rect", x0=8.0, y0=0.2, x1=10.5, y1=0.5, fillcolor="#451a03", line=dict(width=0))
-fig.add_shape(type="rect", x0=8.0, y0=2.52, x1=10.2, y1=2.6, fillcolor="#a3e635", line=dict(width=0))
+tanks_df = pd.DataFrame([
+    {"x": 0.5, "x2": 1.5, "y": 0.2, "y2": up_h, "part": "น้ำเสียหน้าตะแกรง (Upstream)"},
+    {"x": 1.5, "x2": 2.2, "y": 0.2, "y2": 1.5, "part": "น้ำเสียหลังตะแกรง (Downstream)"},
+    {"x": 2.8, "x2": 4.8, "y": 0.4, "y2": 1.6, "part": "น้ำในรางดักกรวดทราย (Grit Water)"},
+    {"x": 2.8, "x2": 4.8, "y": 0.2, "y2": 0.4, "part": "ชั้นกรวดทรายจมก้นราง (Settled Grit)"},
+    {"x": 5.4, "x2": 7.4, "y": 0.2, "y2": eq_h, "part": "น้ำในถังปรับเสถียร (EQ Water)"},
+    {"x": 8.0, "x2": 10.5, "y": 0.5, "y2": 2.52, "part": "น้ำใสในถังตกตะกอน (Clarified Water)"},
+    {"x": 8.0, "x2": 10.5, "y": 0.2, "y2": 0.5, "part": "ชั้นตะกอนดิบก้นถัง (Primary Sludge)"},
+    {"x": 8.0, "x2": 10.2, "y": 2.52, "y2": 2.6, "part": "ชั้นไขมันลอยผิว (Scum Layer)"}
+])
+
+walls_df = pd.DataFrame([
+    {"x": 0.5, "x2": 2.2, "y": 0.2, "y2": 3.0},
+    {"x": 2.8, "x2": 4.8, "y": 0.2, "y2": 2.2},
+    {"x": 5.4, "x2": 7.4, "y": 0.2, "y2": 3.0},
+    {"x": 8.0, "x2": 10.5, "y": 0.2, "y2": 2.8}
+])
+
+np.random.seed(42)
+pts = []
+for _ in range(max(3, int(debris_load / 6))):
+    pts.append({"px": np.random.uniform(1.2, 1.48), "py": np.random.uniform(0.3, up_h - 0.1), "type": "ขยะชิ้นใหญ่ (Debris)"})
+for _ in range(20):
+    pts.append({"px": np.random.uniform(2.9, 4.7), "py": np.random.uniform(0.45, 1.4 if v_grit > 0.35 else 0.75), "type": "เม็ดกรวดทราย (Grit)"})
+if eq_mixer and eq_h > 0.5:
+    for _ in range(24):
+        pts.append({"px": np.random.uniform(5.55, 7.25), "py": np.random.uniform(0.35, eq_h - 0.1), "type": "ฟองอากาศ (Aeration)"})
+for _ in range(28):
+    pts.append({"px": np.random.uniform(8.2, 10.3), "py": np.random.uniform(0.6, 2.4 if sor > 40 else 1.3), "type": "ตะกอนแขวนลอย (TSS)"})
+pts_df = pd.DataFrame(pts)
+
+labels_df = pd.DataFrame([
