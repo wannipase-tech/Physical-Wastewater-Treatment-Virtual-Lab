@@ -60,20 +60,38 @@ tss_removal = 62.0 if sor <= 30 else (62.0 - (sor - 30) * 0.8 if sor <= 45 else 
 bod_removal = 35.0 if sor <= 30 else (35.0 - (sor - 30) * 0.5 if sor <= 45 else max(10.0, 27.5 - (sor - 45) * 0.7))
 tss_eff = tss_after_eq * (1 - tss_removal / 100.0)
 bod_eff = bod_after_eq * (1 - bod_removal / 100.0)
-
 if "Case 1" in scenario:
-    st.success("🎉 ผ่านเกณฑ์ Case 1!") if headloss <= 0.15 else st.error(f"❌ ยังไม่ผ่าน: Headloss = {headloss:.2f} m (ต้อง ≤ 0.15 m)")
+    if headloss <= 0.15:
+        st.success("🎉 ผ่านเกณฑ์ Case 1!")
+    else:
+        st.error(f"❌ ยังไม่ผ่าน: Headloss = {headloss:.2f} m (ต้อง ≤ 0.15 m)")
 elif "Case 2" in scenario:
-    st.success("🎉 ผ่านเกณฑ์ Case 2!") if (25 <= sor <= 40 and eq_level_pct < 95) else st.error(f"❌ ยังไม่ผ่าน: SOR = {sor:.1f}, EQ Level = {eq_level_pct:.0f}%")
+    if 25 <= sor <= 40 and eq_level_pct < 95:
+        st.success("🎉 ผ่านเกณฑ์ Case 2!")
+    else:
+        st.error(f"❌ ยังไม่ผ่าน: SOR = {sor:.1f}, EQ Level = {eq_level_pct:.0f}%")
 elif "Case 3" in scenario:
-    st.success("🎉 ผ่านเกณฑ์ Case 3!") if (0.25 <= v_grit <= 0.35) else st.error(f"❌ ยังไม่ผ่าน: Vel = {v_grit:.2f} m/s (ต้อง 0.25–0.35 m/s)")
+    if 0.25 <= v_grit <= 0.35:
+        st.success("🎉 ผ่านเกณฑ์ Case 3!")
+    else:
+        st.error(f"❌ ยังไม่ผ่าน: Vel = {v_grit:.2f} m/s (ต้อง 0.25–0.35 m/s)")
 elif "Case 4" in scenario:
-    st.success("🎉 ผ่านเกณฑ์ Case 4!") if (0.20 <= v_grit <= 0.35 and eq_mixer and 20 <= eq_level_pct <= 85) else st.error("❌ ยังไม่ผ่าน: เช็กความเร็วทราย เครื่องกวน EQ และระดับน้ำ 20–85%")
+    if 0.20 <= v_grit <= 0.35 and eq_mixer and 20 <= eq_level_pct <= 85:
+        st.success("🎉 ผ่านเกณฑ์ Case 4!")
+    else:
+        st.error("❌ ยังไม่ผ่าน: เช็กความเร็วทราย เครื่องกวน EQ และระดับน้ำ 20–85%")
 elif "Case 5" in scenario:
-    st.success("🎉 ผ่านเกณฑ์ Case 5!") if (25 <= sor <= 40 and tss_removal >= 55.0) else st.error(f"❌ ยังไม่ผ่าน: SOR = {sor:.1f}, TSS Removal = {tss_removal:.1f}%")
+    if 25 <= sor <= 40 and tss_removal >= 55.0:
+        st.success("🎉 ผ่านเกณฑ์ Case 5!")
+    else:
+        st.error(f"❌ ยังไม่ผ่าน: SOR = {sor:.1f}, TSS Removal = {tss_removal:.1f}%")
 elif "Case 6" in scenario:
     ok_all = (headloss <= 0.15) and (0.25 <= v_grit <= 0.35) and eq_mixer and (15 < eq_level_pct < 95) and (25 <= sor <= 40)
-    st.success("🏆 ผ่านเกณฑ์ Case 6 ครบทุกจุด!") if ok_all else st.warning("⚠️ ยังแก้ไขไม่ครบทั้ง 4 หน่วยบำบัด")
+    if ok_all:
+        st.success("🏆 ผ่านเกณฑ์ Case 6 ครบทุกจุด!")
+    else:
+        st.warning("⚠️ ยังแก้ไขไม่ครบทั้ง 4 หน่วยบำบัด")
+
 st.subheader("🎥 แผนผังจำลองระดับน้ำและการบำบัดแบบตัดขวาง (Process Cross-Section)")
 up_h, eq_h = min(2.8, 1.5 + headloss * 3.0), 0.2 + (eq_level_pct / 100.0) * 2.8
 tanks = pd.DataFrame({
@@ -83,7 +101,6 @@ tanks = pd.DataFrame({
 })
 walls = pd.DataFrame({"x": [0.5, 2.8, 5.4, 8.0], "x2": [2.2, 4.8, 7.4, 10.5], "y": [0.2, 0.2, 0.2, 0.2], "y2": [3.0, 2.2, 3.0, 2.8]})
 txt_df = pd.DataFrame({"lx": [1.35, 3.80, 6.40, 9.25], "ly": [3.2, 2.4, 3.2, 3.0], "txt": [f"1. Bar Screen (ΔH={headloss:.2f}m)", f"2. Grit ({active_channels} ราง | {v_grit:.2f}m/s)", f"3. EQ Tank ({eq_level_pct:.0f}%)", f"4. Clarifier (SOR={sor:.1f})"]})
-
 np.random.seed(42)
 n_deb = max(3, int(debris_load / 6))
 pts_x = list(np.random.uniform(1.2, 1.48, n_deb)) + list(np.random.uniform(2.9, 4.7, 20)) + list(np.random.uniform(8.2, 10.3, 25))
