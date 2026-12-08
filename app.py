@@ -40,38 +40,31 @@ scenario = st.sidebar.selectbox(
     ]
 )
 
-# กำหนดค่าเริ่มต้นตามแต่ละ Case Study
 if scenario == "Normal Operation (สภาวะการทำงานปกติ)":
     def_qin, def_bod, def_tss = 200.0, 250.0, 220.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 20, 2, 200.0, True, 220
     case_desc = "🟢 **สภาวะปกติ:** ทดลองปรับค่าพารามิเตอร์แต่ละหน่วยบำบัด สังเกตพฤติกรรมการไหลและการตกตะกอนในภาพจำลองด้านล่าง"
-
 elif "Case 1" in scenario:
     def_qin, def_bod, def_tss = 230.0, 260.0, 240.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 90, 2, 230.0, True, 220
     case_desc = "🔴 **โจทย์ Case 1 (Storm Debris):** เกิดพายุฝนพัดพาเศษกิ่งไม้และถุงพลาสติกมาอุดตันหน้าตะแกรง 90% ทำให้ค่า Headloss พุ่งสูงเสี่ยงน้ำล้นราง! **ภารกิจ:** ลดค่า Headloss ให้ต่ำกว่าหรือเท่ากับ 0.15 m"
-
 elif "Case 2" in scenario:
     def_qin, def_bod, def_tss = 430.0, 490.0, 400.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 25, 3, 410.0, True, 220
     case_desc = "🔴 **โจทย์ Case 2 (Morning Peak):** ช่วง 08:00 น. น้ำเสียจากชุมชนไหลเข้าพุ่งสูง (430 m³/hr) และสกปรกจัด ทำให้ค่า SOR เกินเกณฑ์มาตรฐาน **ภารกิจ:** ใช้ EQ Tank หน่วงน้ำและคุมค่า SOR ให้อยู่ในช่วง 25–40 m³/m²·d โดยที่น้ำไม่ล้นถัง EQ"
-
 elif "Case 3" in scenario:
     def_qin, def_bod, def_tss = 320.0, 250.0, 230.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 20, 1, 300.0, True, 220
     case_desc = "🔴 **โจทย์ Case 3 (High Grit Velocity):** พนักงานเปิดใช้งานรางดักกรวดทรายเพียง 1 ราง ทำให้น้ำไหลเร็วเกินไปจนเม็ดทรายปลิวหลุดไปกัดกร่อนใบพัดปั๊ม **ภารกิจ:** ปรับความเร็วการไหลในรางให้อยู่ในช่วง 0.25–0.35 m/s"
-
 elif "Case 4" in scenario:
     def_qin, def_bod, def_tss = 80.0, 240.0, 210.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 15, 3, 180.0, False, 220
     case_desc = "🔴 **โจทย์ Case 4 (Low Flow & Odor):** ช่วงวันหยุดน้ำเสียไหลเข้าน้อย (80 m³/hr) รางดักกรวดทรายไหลช้าจนอินทรีย์ตกปนทราย ถัง EQ กำลังจะแห้ง และเกิดกลิ่นเหม็นเน่าจากตะกอนนอนก้น **ภารกิจ:** ปรับจำนวนรางดักกรวดทรายให้เหมาะสม เปิดระบบกวนถัง EQ และคุมระดับน้ำใน EQ Tank ให้อยู่ระหว่าง 20%–85%"
-
 elif "Case 5" in scenario:
     def_qin, def_bod, def_tss = 350.0, 280.0, 340.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 20, 2, 350.0, True, 140
     case_desc = "🔴 **โจทย์ Case 5 (Clarifier Washout):** ถังตกตะกอนขั้นต้นมีพื้นที่ผิวเล็กเกินไป (140 m²) เทียบกับอัตราการสูบน้ำเข้า ทำให้ค่า SOR สูงทะลุเกณฑ์และตะกอนลอยหลุดออกทางน้ำทิ้ง **ภารกิจ:** ปรับเพิ่มพื้นที่ผิวถังตกตะกอน (หรือเดินถังสำรองเพิ่ม) และปรับอัตราสูบ Q_out เพื่อให้ค่า SOR อยู่ในช่วง 25–40 m³/m²·d และกำจัด TSS ได้ ≥ 55%"
-
-else:  # Case 6: Combined Crisis
+else:
     def_qin, def_bod, def_tss = 410.0, 450.0, 380.0
     def_debris, def_channels, def_qout, def_mixer, def_area = 85, 1, 400.0, False, 180
     case_desc = "🚨 **โจทย์ Case 6 (วิกฤตซ้อนทั้งระบบ):** เกิดพายุฝนพร้อมช่วงเวลาเร่งด่วน! ขยะอุดตันตะแกรง 85%, รางดักกรวดทรายเปิดแค่ 1 ราง, เครื่องกวนถัง EQ ดับ และถังตกตะกอนรับภาระเกินพิกัด **ภารกิจ:** แก้ไขทุกหน่วยบำบัดให้กลับมาอยู่ในเกณฑ์มาตรฐานพร้อมกันทั้งหมด!"
@@ -185,18 +178,15 @@ if scenario != "Normal Operation (สภาวะการทำงานปก�
             st.success("🎉 **แก้ปัญหา Case 1 สำเร็จ (Passed):** ค่า Headloss ลดลงเหลือ ≤ 0.15 m ป้องกันน้ำล้นรางสำเร็จ!")
         else:
             st.error(f"❌ **ยังไม่ผ่านเกณฑ์ Case 1:** Headloss ปัจจุบันคือ {headloss:.2f} m (ต้องทำให้ ≤ 0.15 m โดยเปิดเครื่องกวาดขยะ)")
-
     elif "Case 2" in scenario:
         if 25 <= sor <= 40 and eq_level_pct < 95:
             st.success(f"🎉 **แก้ปัญหา Case 2 สำเร็จ (Passed):** คุมค่า SOR อยู่ที่ {sor:.1f} m³/m²·d และระดับน้ำ EQ Tank ({eq_level_pct:.0f}%) ไม่ล้นถัง!")
         else:
             st.error(f"❌ **ยังไม่ผ่านเกณฑ์ Case 2:** SOR = {sor:.1f} m³/m²·d, EQ Level = {eq_level_pct:.0f}% (ต้องลด Q_out เพื่อคุม SOR ให้อยู่ในช่วง 25–40 โดยไม่ให้ถัง EQ ล้น)")
-
     elif "Case 3" in scenario:
         if 0.25 <= v_grit <= 0.35:
             st.success(f"🎉 **แก้ปัญหา Case 3 สำเร็จ (Passed):** ความเร็วการไหลอยู่ที่ {v_grit:.2f} m/s ดักกรวดทรายได้เต็มประสิทธิภาพ!")
         else:
             st.error(f"❌ **ยังไม่ผ่านเกณฑ์ Case 3:** ความเร็วการไหลปัจจุบันคือ {v_grit:.2f} m/s (ต้องปรับจำนวนรางเปิดใช้งานให้อยู่ในช่วง 0.25–0.35 m/s)")
-
     elif "Case 4" in scenario:
         if (0.20 <= v_grit <= 0.35) and eq_mixer and (20 <= eq_level_pct <= 85):
