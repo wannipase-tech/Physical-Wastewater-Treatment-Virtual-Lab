@@ -4,7 +4,6 @@ import numpy as np
 import altair as alt
 
 st.set_page_config(page_title="Physical Wastewater Treatment Virtual Lab", page_icon="💧", layout="wide")
-
 if "lab_records" not in st.session_state:
     st.session_state.lab_records = []
 
@@ -19,9 +18,9 @@ st.sidebar.markdown("---")
 st.sidebar.header("🎯 1. เลือกสถานการณ์ (Case Study)")
 
 CASES = {
-    "Normal Operation (สภาวะปกติ)": (200.0, 250.0, 220.0, 20, 2, 200.0, True, 220, "🟢 **สภาวะปกติ:** ทดลองปรับค่าพารามิเตอร์แต่ละหน่วยบำบัด สังเกตระดับน้ำและการตกตะกอนในภาพตัดขวาง"),
+    "Normal Operation (สภาวะปกติ)": (200.0, 250.0, 220.0, 20, 2, 200.0, True, 220, "🟢 **สภาวะปกติ:** ทดลองปรับค่าพารามิเตอร์แต่ละหน่วยบำบัด สังเกตระดับน้ำและการตกตะกอน"),
     "Case 1: Storm Debris Clogging (ตะแกรงอุดตัน)": (230.0, 260.0, 240.0, 90, 2, 230.0, True, 220, "🔴 **โจทย์ Case 1:** ขยะอุดตันหน้าตะแกรง 90% ค่า Headloss พุ่งสูง! **ภารกิจ:** ลดค่า Headloss ให้ ≤ 0.15 m"),
-    "Case 2: Morning Peak Flow (น้ำเสียไหลเข้าพุ่งสูง)": (430.0, 490.0, 400.0, 25, 3, 410.0, True, 220, "🔴 **โจทย์ Case 2:** น้ำเสียไหลเข้า 430 m³/hr ทำให้ค่า SOR เกินเกณฑ์ **ภารกิจ:** ใช้ EQ Tank หน่วงน้ำและคุม SOR ให้อยู่ในช่วง 25–40 m³/m²·d โดยไม่ล้นถัง"),
+    "Case 2: Morning Peak Flow (น้ำเสียไหลเข้าพุ่งสูง)": (430.0, 490.0, 400.0, 25, 3, 410.0, True, 220, "🔴 **โจทย์ Case 2:** น้ำเสียไหลเข้า 430 m³/hr ทำให้ค่า SOR เกินเกณฑ์ **ภารกิจ:** ใช้ EQ Tank หน่วงน้ำและคุม SOR 25–40 m³/m²·d โดยไม่ล้นถัง"),
     "Case 3: High Grit Velocity (รางดักกรวดทรายไหลเร็ว)": (320.0, 250.0, 230.0, 20, 1, 300.0, True, 220, "🔴 **โจทย์ Case 3:** เปิดใช้งานรางดักกรวดทรายแค่ 1 ราง น้ำไหลเร็วเกินไป! **ภารกิจ:** ปรับความเร็วในรางให้อยู่ในช่วง 0.25–0.35 m/s"),
     "Case 4: Low Flow & Odor (น้ำน้อยและเกิดกลิ่นเหม็น)": (80.0, 240.0, 210.0, 15, 3, 180.0, False, 220, "🔴 **โจทย์ Case 4:** น้ำไหลเข้า 80 m³/hr รางทรายไหลช้า ถัง EQ จะแห้งและเหม็น **ภารกิจ:** ปรับรางทราย เปิดเครื่องกวน EQ และคุมระดับน้ำ EQ 20%–85%"),
     "Case 5: Clarifier Washout (ตะกอนหลุดล้นถัง)": (350.0, 280.0, 340.0, 20, 2, 350.0, True, 140, "🔴 **โจทย์ Case 5:** พื้นที่ผิวถังตกตะกอนเล็กเกินไป (140 m²) ทำให้ค่า SOR สูง **ภารกิจ:** เพิ่มพื้นที่ผิวถังหรือปรับ Q_out ให้ SOR 25–40 และกำจัด TSS ≥ 55%"),
@@ -31,7 +30,6 @@ CASES = {
 scenario = st.sidebar.selectbox("โหมดการทดลอง / โจทย์ปัญหา:", list(CASES.keys()))
 def_qin, def_bod, def_tss, def_debris, def_channels, def_qout, def_mixer, def_area, case_desc = CASES[scenario]
 st.info(case_desc)
-
 st.sidebar.markdown("---")
 st.sidebar.header("⚙️ 2. ปรับค่าพารามิเตอร์ (Controls)")
 q_in = st.sidebar.slider("อัตราการไหลเข้า Q_in (m³/hr)", 50.0, 500.0, def_qin, step=10.0)
@@ -39,8 +37,7 @@ bod_in = st.sidebar.slider("ค่า BOD ขาเข้า (mg/L)", 100.0, 600
 tss_in = st.sidebar.slider("ค่า TSS ขาเข้า (mg/L)", 100.0, 500.0, def_tss, step=10.0)
 
 debris_load = st.sidebar.slider("1. ปริมาณขยะหน้าตะแกรง (% Clogging)", 0, 100, def_debris, step=5)
-rake_active = st.sidebar.checkbox("เปิดเครื่องกวาดขยะ (Mechanical Rake)", value=False)
-if rake_active:
+if st.sidebar.checkbox("เปิดเครื่องกวาดขยะ (Mechanical Rake)", value=False):
     debris_load = max(8, debris_load - 68)
 
 active_channels = st.sidebar.radio("2. จำนวนรางดักกรวดทราย (Channels)", [1, 2, 3], index=def_channels - 1, horizontal=True)
@@ -49,25 +46,21 @@ q_out_eq = st.sidebar.slider("อัตราสูบออกจาก EQ Tank
 eq_mixer = st.sidebar.checkbox("เปิดระบบกวน/เติมอากาศถัง EQ (Mixer/Air)", value=def_mixer)
 clarifier_area = st.sidebar.number_input("4. พื้นที่ผิวถังตกตะกอน (m²)", min_value=100, max_value=600, value=def_area, step=20)
 
-# คำนวณพารามิเตอร์วิศวกรรม
 headloss = 0.03 + (debris_load / 100.0) ** 2 * 0.55 * (q_in / 200.0)
 v_grit = (q_in / 3600.0) / (active_channels * 0.8 * 0.6)
 grit_eff = 95.0 if 0.25 <= v_grit <= 0.35 else (98.0 if v_grit < 0.25 else max(30.0, 95.0 - (v_grit - 0.35) * 200))
 
-current_vol = float(np.clip(eq_volume * 0.50 + (q_in - q_out_eq) * 2.0, 0, eq_volume))
-eq_level_pct = (current_vol / eq_volume) * 100.0
+eq_level_pct = float(np.clip(eq_volume * 0.50 + (q_in - q_out_eq) * 2.0, 0, eq_volume)) / eq_volume * 100.0
 damp = 0.65 if eq_level_pct < 95 else 0.10
 bod_after_eq = bod_in * (1 - damp * 0.25) if bod_in > 250 else bod_in
 tss_after_eq = (tss_in * (1 - damp * 0.20) if tss_in > 220 else tss_in) * (1.0 if eq_mixer else 0.85)
 
 sor = (q_out_eq * 24.0) / clarifier_area
-hrt = (clarifier_area * 3.5) / q_out_eq
 tss_removal = 62.0 if sor <= 30 else (62.0 - (sor - 30) * 0.8 if sor <= 45 else max(20.0, 50.0 - (sor - 45) * 1.2))
 bod_removal = 35.0 if sor <= 30 else (35.0 - (sor - 30) * 0.5 if sor <= 45 else max(10.0, 27.5 - (sor - 45) * 0.7))
 tss_eff = tss_after_eq * (1 - tss_removal / 100.0)
 bod_eff = bod_after_eq * (1 - bod_removal / 100.0)
 
-# ตรวจคำตอบ Case Study
 if "Case 1" in scenario:
     st.success("🎉 ผ่านเกณฑ์ Case 1!") if headloss <= 0.15 else st.error(f"❌ ยังไม่ผ่าน: Headloss = {headloss:.2f} m (ต้อง ≤ 0.15 m)")
 elif "Case 2" in scenario:
@@ -81,25 +74,15 @@ elif "Case 5" in scenario:
 elif "Case 6" in scenario:
     ok_all = (headloss <= 0.15) and (0.25 <= v_grit <= 0.35) and eq_mixer and (15 < eq_level_pct < 95) and (25 <= sor <= 40)
     st.success("🏆 ผ่านเกณฑ์ Case 6 ครบทุกจุด!") if ok_all else st.warning("⚠️ ยังแก้ไขไม่ครบทั้ง 4 หน่วยบำบัด")
-
-# ภาพจำลองตัดขวางด้วย Altair
 st.subheader("🎥 แผนผังจำลองระดับน้ำและการบำบัดแบบตัดขวาง (Process Cross-Section)")
-up_h = min(2.8, 1.5 + headloss * 3.0)
-eq_h = 0.2 + (eq_level_pct / 100.0) * 2.8
-
+up_h, eq_h = min(2.8, 1.5 + headloss * 3.0), 0.2 + (eq_level_pct / 100.0) * 2.8
 tanks = pd.DataFrame({
-    "x": [0.5, 1.5, 2.8, 2.8, 5.4, 8.0, 8.0, 8.0],
-    "x2": [1.5, 2.2, 4.8, 4.8, 7.4, 10.5, 10.5, 10.2],
-    "y": [0.2, 0.2, 0.4, 0.2, 0.2, 0.5, 0.2, 2.52],
-    "y2": [up_h, 1.5, 1.6, 0.4, eq_h, 2.52, 0.5, 2.6],
+    "x": [0.5, 1.5, 2.8, 2.8, 5.4, 8.0, 8.0, 8.0], "x2": [1.5, 2.2, 4.8, 4.8, 7.4, 10.5, 10.5, 10.2],
+    "y": [0.2, 0.2, 0.4, 0.2, 0.2, 0.5, 0.2, 2.52], "y2": [up_h, 1.5, 1.6, 0.4, eq_h, 2.52, 0.5, 2.6],
     "part": ["น้ำหน้าตะแกรง", "น้ำหลังตะแกรง", "น้ำในรางทราย", "ชั้นทรายก้นราง", "น้ำในถัง EQ", "น้ำใสตกตะกอน", "ชั้นตะกอนดิบ", "ชั้นไขมันลอยผิว"]
 })
 walls = pd.DataFrame({"x": [0.5, 2.8, 5.4, 8.0], "x2": [2.2, 4.8, 7.4, 10.5], "y": [0.2, 0.2, 0.2, 0.2], "y2": [3.0, 2.2, 3.0, 2.8]})
-txt_df = pd.DataFrame({
-    "lx": [1.35, 3.80, 6.40, 9.25],
-    "ly": [3.2, 2.4, 3.2, 3.0],
-    "txt": [f"1. Bar Screen (ΔH={headloss:.2f}m)", f"2. Grit ({active_channels} ราง | {v_grit:.2f}m/s)", f"3. EQ Tank ({eq_level_pct:.0f}%)", f"4. Clarifier (SOR={sor:.1f})"]
-})
+txt_df = pd.DataFrame({"lx": [1.35, 3.80, 6.40, 9.25], "ly": [3.2, 2.4, 3.2, 3.0], "txt": [f"1. Bar Screen (ΔH={headloss:.2f}m)", f"2. Grit ({active_channels} ราง | {v_grit:.2f}m/s)", f"3. EQ Tank ({eq_level_pct:.0f}%)", f"4. Clarifier (SOR={sor:.1f})"]})
 
 np.random.seed(42)
 n_deb = max(3, int(debris_load / 6))
@@ -118,14 +101,12 @@ c_pts = alt.Chart(pts).mark_circle(size=70).encode(x="px:Q", y="py:Q", color=alt
 c_txt = alt.Chart(txt_df).mark_text(color="#f8fafc", fontSize=12, fontWeight="bold").encode(x="lx:Q", y="ly:Q", text="txt:N")
 st.altair_chart((c_water + c_wall + c_pts + c_txt).properties(height=340), use_container_width=True)
 
-# แสดงตัวเลขแต่ละหน่วย
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("1. Bar Screen Headloss", f"{headloss:.2f} m", f"Clogging {debris_load}%", delta_color="inverse")
 c2.metric("2. Grit Velocity", f"{v_grit:.2f} m/s", f"Removal {grit_eff:.0f}%")
 c3.metric("3. EQ Tank Level", f"{eq_level_pct:.0f} %", f"Q_out {q_out_eq:.0f} m³/hr")
 c4.metric("4. Clarifier SOR", f"{sor:.1f} m³/m²·d", f"TSS -{tss_removal:.0f}% | BOD -{bod_removal:.0f}%")
 
-# กราฟ Hydrograph และบันทึกผลแล็บ
 left_col, right_col = st.columns([2, 1])
 with left_col:
     st.subheader("📈 กราฟการหน่วงอัตราการไหลของ EQ Tank (24-Hour Hydrograph)")
@@ -141,5 +122,11 @@ with right_col:
 
 st.subheader("📝 ตารางบันทึกผลการทดลอง (Lab Data Sheet)")
 if st.button("➕ บันทึกค่าการทดลองนี้", type="primary"):
-    st.session_state.lab_records.append({
-        "Run": len(st.session_state.lab_records) + 1, "ID": student_id or "-", "Name": student_name or "-",
+    row = (len(st.session_state.lab_records) + 1, student_id or "-", student_name or "-", scenario.partition(" (")[0], q_in, round(headloss, 2), round(v_grit, 2), q_out_eq, round(eq_level_pct, 1), round(sor, 1), round(tss_eff, 1), round(bod_eff, 1))
+    st.session_state.lab_records.append(row)
+
+if st.session_state.lab_records:
+    cols = ["Run", "ID", "Name", "Case", "Q_in", "Headloss(m)", "Vel(m/s)", "Q_out", "EQ(%)", "SOR", "Eff_TSS", "Eff_BOD"]
+    df_rec = pd.DataFrame(st.session_state.lab_records, columns=cols)
+    st.dataframe(df_rec, use_container_width=True)
+    st.download_button("📥 ดาวน์โหลดผลแล็บ (CSV)", df_rec.to_csv(index=False).encode("utf-8-sig"), f"lab_{student_id or 'student'}.csv", "text/csv")
