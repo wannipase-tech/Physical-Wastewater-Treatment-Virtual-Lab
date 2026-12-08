@@ -102,12 +102,9 @@ clarifier_depth = 3.5
 # ==========================================
 # 3. ส่วนคำนวณทางวิศวกรรม (Engineering Model)
 # ==========================================
-
-# 1. Bar Screen
 headloss = 0.03 + (debris_load / 100.0) ** 2 * 0.55 * (q_in / 200.0)
 screen_status = "✅ ปกติ (Normal)" if headloss <= 0.15 else ("⚠️ เฝ้าระวัง (Warning)" if headloss <= 0.30 else "🚨 วิกฤต/เสี่ยงล้น (Critical)")
 
-# 2. Grit Chamber
 q_m3s = q_in / 3600.0
 total_area_grit = active_channels * channel_width * water_depth
 v_grit = q_m3s / total_area_grit
@@ -122,7 +119,6 @@ else:
     grit_eff = max(30.0, 95.0 - (v_grit - 0.35) * 200)
     grit_status = "🚨 เร็วเกินไป (ทรายหลุดรอด)"
 
-# 3. EQ Tank
 net_flow = q_in - q_out_eq
 initial_vol = eq_volume * 0.50
 current_vol = float(np.clip(initial_vol + net_flow * 2.0, 0, eq_volume))
@@ -143,7 +139,6 @@ elif not eq_mixer:
 else:
     eq_status = "✅ สมดุล (Balanced)"
 
-# 4. Primary Clarifier
 q_out_day = q_out_eq * 24.0
 sor = q_out_day / clarifier_area
 clarifier_vol = clarifier_area * clarifier_depth
@@ -172,7 +167,7 @@ else:
 # ==========================================
 # 4. ตรวจคำตอบ Case Study (Verification)
 # ==========================================
-if scenario != "Normal Operation (สภาวะการทำงานปกติ)":
+def verify_case_study():
     if "Case 1" in scenario:
         if headloss <= 0.15:
             st.success("🎉 **แก้ปัญหา Case 1 สำเร็จ (Passed):** ค่า Headloss ลดลงเหลือ ≤ 0.15 m ป้องกันน้ำล้นรางสำเร็จ!")
@@ -189,4 +184,8 @@ if scenario != "Normal Operation (สภาวะการทำงานปก�
         else:
             st.error(f"❌ **ยังไม่ผ่านเกณฑ์ Case 3:** ความเร็วการไหลปัจจุบันคือ {v_grit:.2f} m/s (ต้องปรับจำนวนรางเปิดใช้งานให้อยู่ในช่วง 0.25–0.35 m/s)")
     elif "Case 4" in scenario:
-        if (0.20 <= v_grit <= 0.35) and eq_mixer and (20 <= eq_level_pct <= 85):
+        ok_grit = 0.20 <= v_grit <= 0.35
+        ok_eq = eq_mixer and (20 <= eq_level_pct <= 85)
+        if ok_grit and ok_eq:
+            st.success(f"🎉 **แก้ปัญหา Case 4 สำเร็จ (Passed):** ปรับรางดักกรวดทราย เปิดเครื่องกวนป้องกันกลิ่น และรักษาระดับน้ำ EQ Tank ที่ {eq_level_pct:.0f}% สำเร็จ!")
+        else:
